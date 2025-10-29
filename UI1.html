@@ -1,0 +1,326 @@
+
+<!-- index.html -->
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>سامانه هوشمند اعلام بيماري</title>
+<style>
+/* ====== RESET ====== */
+*{box-sizing:border-box;margin:0;padding:0;font-family: "Vazirmatn", Tahoma, Arial;}
+html,body,#app{height:100%}
+body{background: #f5f7fb;color:#1f2937;line-height:1.5}
+/* ====== LAYOUT ====== */
+header{background: linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;padding:18px
+24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:10px;background:#fff35a;display:flex;align-
+items:center;justify-content:center;font-weight:700;color:#1e3a8a}
+header h1{font-size:18px}
+nav{display:flex;gap:12px;align-items:center}
+nav a{color:#dbeafe;text-decoration:none;padding:8px 12px;border-radius:8px}
+nav a.btn-primary{background:rgba(255,255,255,0.12);}
+/* ====== MAIN ====== */
+.container{max-width:1100px;margin:28px auto;padding:20px}
+.grid{display:grid;grid-template-columns: 1fr 360px;gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr;padding:0 12px}.right-
+panel{order:-1}}
+/* ====== CARD ====== */
+.card{background:#fff;border-radius:12px;box-shadow:0 6px 18px
+rgba(32,41,54,0.06);padding:18px}
+/* ====== UPLOAD AREA ====== */
+.upload-area{border:2px dashed #c7d2fe;border-radius:12px;padding:26px;text-
+align:center;transition:background .2s}
+.upload-area.dragover{background:linear-gradient(90deg,#eef2ff,#fbfdff)}
+.upload-area input[type=file]{display:none}
+.upload-area p{color:#334155;margin-top:8px}
+.btn{display:inline-block;padding:10px 16px;border-
+radius:10px;background:#2563eb;color:#fff;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:#2563eb;border:1px solid #c7d2fe}
+/* ====== EXAMPLE RESULTS ====== */
+.result-preview{display:flex;gap:12px;align-items:center}
+.thumb{width:110px;height:110px;border-radius:10px;background:linear-
+gradient(180deg,#e2e8f0,#f8fafc);display:flex;align-items:center;justify-content:center;font-
+size:12px;color:#475569;overflow:hidden}
+.meta{flex:1}
+.label{display:inline-block;padding:6px 10px;border-
+radius:999px;background:#f1f5f9;color:#0f172a;font-weight:600;font-size:12px}
+/* ====== SIDEBAR ====== */
+.right-panel .card{position:sticky;top:24px}
+.stat{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.stat .num{background:#eef2ff;color:#1e3a8a;padding:8px 12px;border-radius:8px;font-
+weight:700}
+.small{font-size:13px;color:#475569}
+/* ====== FOOTER and tiny UI */
+footer{padding:18px;text-align:center;color:#64748b;font-size:13px;margin-top:28px}
+.muted{color:#64748b;font-size:13px}
+/* ====== RESULTS PAGE (modal style) ====== */
+.results{margin-top:16px;display:grid;gap:12px}
+.res-card{display:flex;gap:14px;align-items:center}
+.risk{padding:8px 10px;border-radius:8px;color:#fff;font-weight:700}
+.risk.low{background:#22c55e}
+.risk.medium{background:#f59e0b}
+.risk.high{background:#ef4444}
+/* helper */
+.row{display:flex;gap:12px;align-items:center}
+textarea{width:100%;min-height:100px;padding:12px;border:1px solid #e6eefc;border-
+radius:8px;resize:vertical}
+input[type=text]{padding:10px;border-radius:8px;border:1px solid #e6eefc;width:100%}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<div class="logo">AI</div>
+<div>
+<h1>سامانه هوشمند اعلام بيماري</h1>
+<div style="font-size:12px;color:rgba(255,255,255,0.9)">تحليل اوليه با تصوير و توضيحات</div>
+</div>
+</div>
+<nav>
+<a href="#" class="btn btn-primary" onclick="showHome()">خانه</a>
+<a href="#" onclick="showUpload()">بارگزاري</a>
+<a href="#" onclick="showProfile()">پروفايل</a>
+</nav>
+</header>
+<main id="app">
+<div class="container">
+<div id="home" class="card">
+<h2>خلاصه سامانه</h2>
+<p class="muted" style="margin-top:8px">اين يه نمونه UI براي پروزه دانشگاهي است 
+</p>
+<div style="margin-top:16px" class="grid">
+<div>
+<div class="card upload-area" id="dropzone">
+<h3>آپلود عکس اعلام</h3>
+<p class="small">مثل:زخم.قرمزي.پوست...</p>
+<div style="margin-top:12px">
+<label class="btn" for="fileInput">انتخاب عکس</label>
+<input id="fileInput" type="file" accept="image/*">
+<button class="btn ghost" onclick="mockAnalyze()">آناليز نمونه</button>
+</div>
+<p style="margin-top:10px" class="muted">پس از آپلود مدل را تحليل کرده و احتمال بماري و پيشنهاد اوليه را نمايش ميدهد.</p>
+</div>
+<div class="card" style="margin-top:16px">
+<h4>توضيحات تکميلي</h4>
+<textarea id="symptoms" placeholder="خارش ،دردخفيف :ً علام) علام را به طور خلاصه بنويسيد
+(...قرمزي .سوزش چشم"></textarea>
+<div style="margin-top:10px;display:flex;gap:10px">
+<button class="btn" onclick="submitData()">ارسال براي آناليز</button>
+<button class="btn ghost" onclick="clearForm()">پاک کردن</button>
+</div>
+</div>
+<div id="resultArea" class="card" style="margin-top:16px;display:none">
+<h4>(نمونه)نتيجه آناليز</h4>
+<div class="result-preview">
+<div class="thumb" id="thumbPreview">تصوير</div>
+<div class="meta">
+<div style="display:flex;gap:8px;align-items:center">
+<span class="label" id="predLabel">22:احتمال%</span>
+<strong id="predName" style="font-size:15px;margin-right:8px">التهاب سطحي پوست</strong>
+</div>
+<p class="small" style="margin-top:8px" id="predDesc">توضيحات کوتاه درمورد تشخيص
+(مثل استفاده از کمپرس سرد يا مراجعه به پزشک در صورت تشديد) </p>
+</div>
+</div>
+<div class="results" id="moreResults">
+<!-- dynamic results -->
+</div>
+</div>
+</div>
+<aside class="right-panel">
+<div class="card">
+<h4>داشبورد سريع</h4>
+<div style="margin-top:10px">
+<div class="stat"><div class="num">۱۲۳</div><div class="small">تحليل
+انجام</div></div>
+<div class="stat"><div class="num">۹۸%</div><div class="small">(آزمايشي) نمونه
+</div></div>
+<div style="margin-top:12px">
+<small>براي نتايج بهتر تصاوير واضح تر و توضيحات دقيق تر وارد کنيد .</small>
+</div>
+<hr style="margin:12px 0;border:none;border-top:1px solid #eef2ff" />
+<div style="display:flex;flex-direction:column;gap:8px">
+<button class="btn" onclick="showUpload()">بارگزاري عکس</button>
+<button class="btn ghost" onclick="showProfile()">پروفايل / ورود</button>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h4>ملاحضات اينترنتي</h4>
+<p class="small">اطلاعات و تصاوير حساس را فقط پس از مطالعه سياست حفظ حريم خصوصي بارگزاري کنيد.</p>
+</div>
+</aside>
+</div>
+</div>
+<!-- Upload page (simulated) -->
+<div id="upload" style="display:none">
+<div class="card">
+<h2>بارگزاري تصوير براي آناليز</h2>
+<p class="muted">عکس خود را وارد کنيد و توضيحات را اضافه کنيدنتايج در همين صفحه نمايش داده ميشود</p>
+<div style="margin-top:12px" class="card">
+<div style="display:flex;gap:12px;align-items:center">
+<div class="thumb" id="uploadPreview">هيچ تصويري</div>
+<div style="flex:1">
+<input id="nameInput" type="text" placeholder="(اختياري) نام بيمار">
+<div style="margin-top:8px"><textarea id="descInput" placeholder="توضيح علام..">
+</textarea></div>
+<div style="margin-top:8px;display:flex;gap:8px">
+<label class="btn" for="fileInput2">انتخاب عکس</label>
+<input id="fileInput2" type="file" accept="image/*" style="display:none">
+<button class="btn" onclick="submitUpload()">آرسال آناليز</button>
+</div>
+</div>
+</div>
+<div id="uploadResult" style="margin-top:12px;display:none"></div>
+</div>
+</div>
+</div>
+<!-- Profile page -->
+<div id="profile" style="display:none">
+<div class="card">
+<h2>پروفايل</h2>
+<p class="muted">نام: <strong>نمونه کاربر</strong> • 
+<strong>user@example.com</strong></p>
+<div style="margin-top:12px;display:flex;gap:12px">
+<div style="flex:1" class="card">
+<h4>آناليز سوابق</h4>
+<div class="small" style="margin-top:8px">نمونه اي از اخرين آناليز انجام شده:</div>
+<ul style="margin-top:10px" class="small">
+<li>۲۰۲۵/۰۶/۱۰ — التهاب پوست-احتمال متوسط</li>
+<li>۲۰۲۵/۰۵/۲۱ — تحليل زخم- ارجاع به پزشک</li>
+</ul>
+</div>
+<div style="width:260px" class="card">
+<h4>تنظيمات</h4>
+<div style="margin-top:8px">
+<label class="small">دريافت ايميل</label><br>
+<button class="btn ghost" style="margin-top:8px">تغير رمز</button>
+<div style="margin-top:8px"><small>حريم شخصي در اين قسمت حذف و در دسترس است</small></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<footer class="muted">© طراحي نمونه براي پروژه -سامانه هوشمند اعلام بيماري</footer>
+</div>
+</main>
+<script>
+// ====== سامانه نمايش صفحات   ======
+function hideAll(){
+document.querySelectorAll("#home,#upload,#profile").forEach(e=>e.style.display='none') }
+function showHome(){ hideAll(); document.getElementById('home').style.display='block' }
+function showUpload(){ hideAll(); document.getElementById('upload').style.display='block' }
+function showProfile(){ hideAll(); document.getElementById('profile').style.display='block' }
+// ====== Dropzone simple UI ======
+const drop = document.getElementById('dropzone')
+drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('dragover') })
+drop.addEventListener('dragleave', e=>{ drop.classList.remove('dragover') })
+drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('dragover');
+handleFile(e.dataTransfer.files[0]) })
+document.getElementById('fileInput').addEventListener('change',
+e=>handleFile(e.target.files[0]))
+document.getElementById('fileInput2').addEventListener('change',
+e=>handleFile2(e.target.files[0]))
+function handleFile(file){
+if(!file) return
+const thumb = document.getElementById('thumbPreview')
+thumb.style.backgroundImage = `url(${URL.createObjectURL(file)})`
+thumb.style.backgroundSize = 'cover'
+thumb.textContent=''
+// فقط UI:  ارسال براي فايل ذخيره fetch  
+window._selectedFile = file
+document.getElementById('resultArea').style.display = 'none'
+}
+function handleFile2(file){
+if(!file) return
+const p = document.getElementById('uploadPreview')
+p.style.backgroundImage = `url(${URL.createObjectURL(file)})`
+p.style.backgroundSize = 'cover'
+p.textContent=''
+window._selectedFile2 = file
+}
+// ====== شبيه سازي آناليز(mock) ======
+function mockAnalyze(){
+// نمونه داده خروجي
+const sample = {
+image: null,
+predictions: [
+{name:'التهاب سطحي پوست', prob:0.22, desc:'و درس سرپﻤک :دﺎهنﺸﯿپ .یﺤﻄﺳ بﺎهتﻟا لﺎمتﺣا
+موضعي و مراقبتي.' , risk:'low'},
+{name:'(احتمالي)عفونت باکتري', prob:0.08, desc:'ﺪﯿﻨک ﻪﻌﺟاﺮﻣ کﺷﺰپ ﻪﺑ ،درد ﺎﯾ ﺐﺗ ﺪﯾﺪﺸﺗ رتﻮﺻ در.'
+, risk:'medium'}
+]
+}
+showResult(sample)
+}
+function submitData(){
+const desc = document.getElementById('symptoms').value.trim()
+if(!window._selectedFile && !desc){ alert('ﺪﯿﻨک اردو ﺢﯿﺿﻮﺗ ﺎﯾ ﺮﯾﻮﺼﺗ ﻞﻗاﺪﺣ ً ﺎﻔﻄﻟ.'); return; }
+// یﺘﺳﺮﻔﺑ ﺪﻧاکﺑ ﻪﺑ را هداد ﺪﯾﺎﺑ ﺎﺠﻨﯾا (ﺎﺑ ً ﻼﺜﻣ fetch + FormData)
+// لﺎﺜﻣ (ﺪﯾﺎﺑ یﻌﻗاو لﺎﺼﺗا یاﺮﺑ ،لﺎﻌﻓﺮﯿﻏ endpoint یﻫد ارﺮﻗ را دتﻮﺧ ﺪﻧاکﺑ):
+/*
+const fd = new FormData();
+fd.append('image', window._selectedFile);
+fd.append('desc', desc);
+fetch('/api/analyze', {method:'POST', body:fd}).then(r=>r.json()).then(showResult)
+*/
+// یﻠﺤﻣ ﻪﻧﻮمن ﺶﯾﺎمن یاﺮﺑ:
+mockAnalyze()
+}
+function submitUpload(){
+const name = document.getElementById('nameInput').value
+const desc = document.getElementById('descInput').value
+if(!window._selectedFile2 && !desc){ alert('ﺪﯿﻨک اردو ﺢﯿﺿﻮﺗ ﺎﯾ ﺮﯾﻮﺼﺗ'); return; }
+// ﻪﺑﺎﺸﻣ submitData رورس ﻪﺑ لﺎﺳار...
+document.getElementById('uploadResult').innerHTML = '<div class="small">لﺎﺳار لﺎﺣ در
+(ﻪﻧﻮمن) ... ﺰﯿﻟﺎﻧآ یاﺮﺑ</div>'
+setTimeout(()=>{
+document.getElementById('uploadResult').innerHTML = '<div class="small">لﺎمتﺣا :ﻪﺠﯿﺘﻧ
+یﻌﺿﻮﻣ ﺖﺒﻗاﺮﻣ :دﺎهنﺸﯿپ — یﺤﻄﺳ بﺎهتﻟا</div>'
+},1200)
+}
+function showResult(payload){
+document.getElementById('resultArea').style.display = 'block'
+// thumb already set
+document.getElementById('predLabel').textContent = `لﺎمتﺣا:
+${Math.round(payload.predictions[0].prob*100)}%`
+document.getElementById('predName').textContent = payload.predictions[0].name
+document.getElementById('predDesc').textContent = payload.predictions[0].desc
+const more = document.getElementById('moreResults')
+more.innerHTML = ''
+payload.predictions.forEach(p=>{
+const div = document.createElement('div')
+div.className = 'res-card card'
+div.innerHTML = `
+<div class="thumb" style="width:80px;height:80px;border-
+radius:8px;background:#f8fafc;display:flex;align-items:center;justify-
+content:center">${p.name.split(' ')[0]}</div>
+<div style="flex:1">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong>${p.name}</strong>
+<span class="risk
+${p.risk==='low'?'low':p.risk==='medium'?'medium':'high'}">${Math.round(p.prob*100)}%
+</span>
+</div>
+<div class="small" style="margin-top:6px">${p.desc}</div>
+</div>`
+more.appendChild(div)
+})
+// scroll to result
+more.scrollIntoView({behavior:'smooth'})
+}
+function clearForm(){
+document.getElementById('symptoms').value = ''
+window._selectedFile = null
+document.getElementById('thumbPreview').style.backgroundImage=''
+document.getElementById('thumbPreview').textContent='ﺮﯾﻮﺼﺗ'
+document.getElementById('resultArea').style.display = 'none'
+}
+// show home default
+showHome()
+</script>
+</body>
+</html>
